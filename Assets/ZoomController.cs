@@ -1,17 +1,16 @@
 using UnityEngine;
-using Cinemachine;
+
 
 /// <summary>
 /// Controls the zoom functionality for a Cinemachine virtual camera
 /// based on mouse scroll input. Allows setting of customizable
 /// zoom speed, minimum, and maximum zoom levels.
 /// </summary>
-[RequireComponent(typeof(CinemachineVirtualCamera))]
 public class ZoomController : MonoBehaviour
 {
     [Header("Zoom Configuration")]
     [Tooltip("The Cinemachine virtual camera to control the zoom level.")]
-    public CinemachineVirtualCamera cinemachineCamera;
+    public Unity.Cinemachine.CinemachineVirtualCamera cinemachineCamera;
 
     [Tooltip("Speed at which the camera zooms in/out.")]
     [Range(1f, 20f)]
@@ -25,23 +24,23 @@ public class ZoomController : MonoBehaviour
     [Range(40f, 90f)]
     public float maxZoom = 60f;
 
-    /// <summary>
-    /// Called every frame to handle zooming input and adjust the camera field of view.
-    /// </summary>
-    void Update()
+    private void Awake()
     {
-        // Capture scroll input from the mouse
-        float scrollData = Input.mouseScrollDelta.y;
+        if (cinemachineCamera == null)
+            cinemachineCamera = GetComponent<Unity.Cinemachine.CinemachineVirtualCamera>();
 
-        // Only adjust FOV if there is scroll input and the camera is assigned
+        if (cinemachineCamera == null)
+        {
+            Debug.LogWarning("Assign a Cinemachine virtual camera to enable zoom.", this);
+            enabled = false;
+        }
+    }
+
+    private void Update()
+    {
+        float scrollData = Input.mouseScrollDelta.y;
         if (Mathf.Abs(scrollData) > 0.01f)
-        {
             AdjustZoom(scrollData);
-        }
-        else if (cinemachineCamera == null)
-        {
-            Debug.LogWarning("Cinemachine Camera is not assigned to the ZoomController.");
-        }
     }
 
     /// <summary>
@@ -58,8 +57,5 @@ public class ZoomController : MonoBehaviour
 
         // Set the camera's field of view to the clamped target value
         cinemachineCamera.m_Lens.FieldOfView = targetFOV;
-
-        // Log the updated FOV value for debugging
-        Debug.Log($"Updated Field of View: {targetFOV}");
     }
 }
